@@ -77,7 +77,8 @@ C code."
     "sizeof" "static" "struct"
     "switch" "typedef" "union"
     "volatile" "while"
-    "requires"))
+    "requires" "check" "admit"
+    "\\ghost" "\\let" "\\forall" "\\exists"))
 
 (defvar acsl-ts-type-keywords
   '("long" "short" "signed" "unsigned"))

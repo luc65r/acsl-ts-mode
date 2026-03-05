@@ -64,13 +64,102 @@ C code."
          parser (or ranges
                     `((,(point-min) . ,(point-min)))))))))
 
+(defconst acsl-ts-preproc-keywords
+  '("#if" "#ifdef" "#ifndef"
+    "#else" "#elif" "#elifdef" "#elifndef"
+    "#endif" "#include"))
+
+(defconst acsl-ts-keywords
+  '("_Atomic" "break" "case" "const" "continue"
+    "default" "do" "else" "enum"
+    "extern" "for" "goto" "if" "inline"
+    "register" "restrict" "return"
+    "sizeof" "static" "struct"
+    "switch" "typedef" "union"
+    "volatile" "while"
+    "requires"))
+
+(defvar acsl-ts-type-keywords
+  '("long" "short" "signed" "unsigned"))
+
+(defvar acsl-ts-operators
+  '("=" "-" "*" "/" "+" "%" "~" "|" "&" "^" "<<" ">>" "->"
+    "." "<" "<=" ">=" ">" "==" "!=" "!" "&&" "||" "-="
+    "+=" "*=" "/=" "%=" "|=" "&=" "^=" ">>=" "<<=" "--" "++"))
+
 (defconst acsl-ts-font-lock-settings
   (treesit-font-lock-rules
    ;; `:default-language' is not available in GNU Emacs 29.
    :language 'acsl
    :feature 'base
    :override t
-   '((acsl_annotation) @default)))
+   '((acsl_annotation) @default)
+
+   :language 'acsl
+   :feature 'comment
+   :override t
+   '((comment) @font-lock-comment-face)
+
+   :language 'acsl
+   :feature 'preprocessor
+   :override t
+   `((preproc_directive) @font-lock-preprocessor-face
+     (preproc_ifdef
+      name: (identifier) @font-lock-variable-name-face)
+     (preproc_defined) @font-lock-preprocessor-face
+     (preproc_defined (identifier) @font-lock-variable-name-face)
+     [,@acsl-ts-preproc-keywords] @font-lock-preprocessor-face)
+
+   :language 'acsl
+   :feature 'keyword
+   :override t
+   `([,@acsl-ts-keywords] @font-lock-keyword-face)
+
+   :language 'acsl
+   :feature 'operator
+   :override t
+   `([,@acsl-ts-operators] @font-lock-operator-face
+     "!" @font-lock-negation-char-face)
+
+   :language 'acsl
+   :feature 'literal
+   :override t
+   '((number_literal) @font-lock-number-face
+     (char_literal) @font-lock-constant-face)
+
+   :language 'acsl
+   :feature 'type
+   :override t
+   `((primitive_type) @font-lock-type-face
+     (type_identifier) @font-lock-type-face
+     (sized_type_specifier) @font-lock-type-face
+     [,@acsl-ts-type-keywords] @font-lock-type-face)
+
+   :language 'acsl
+   :feature 'label
+   :override t
+   '((labeled_statement
+      label: (statement_identifier) @font-lock-constant-face))
+
+   :language 'acsl
+   :feature 'escape-sequence
+   :override t
+   '((escape_sequence) @font-lock-escape-face)
+
+   :language 'acsl
+   :feature 'property
+   :override t
+   '((field_identifier) @font-lock-property-use-face)
+
+   :language 'acsl
+   :feature 'bracket
+   :override t
+   '((["(" ")" "[" "]" "{" "}"]) @font-lock-bracket-face)
+
+   :language 'acsl
+   :feature 'delimiter
+   :override t
+   '((["," ":" ";"]) @font-lock-delimiter-face)))
 
 (defconst acsl-ts-range-rules
   ;; Use a query function here, because `:offset' does not exist in
